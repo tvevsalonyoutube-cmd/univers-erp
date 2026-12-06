@@ -27,7 +27,7 @@ jobs:
       - name: Web Klasörünü ve Simgeleri Hazırla
         run: |
           mkdir -p www assets
-          cp index.html www/index.html
+          [ -f index.html ] && cp index.html www/index.html
           cp icon.png www/icon.png
           cp icon.png assets/icon.png
           cp icon.png assets/icon-only.png
