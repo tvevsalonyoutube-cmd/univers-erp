@@ -1,4 +1,4 @@
-name: Android APK Olustur
+name: Build UNIVERS ERP APK
 
 on:
   push:
@@ -6,41 +6,54 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-android:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Dosyalari Al
+      - name: Depoyu İndir
         uses: actions/checkout@v4
 
-      - name: Node.js Kur
+      - name: Node.js Kurulumu
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
-      - name: Java 17 Kur
+      - name: Java 17 Kurulumu
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Paketleri Yukle ve Android Olustur
+      - name: Web Klasörünü ve Simgeleri Hazırla
+        run: |
+          mkdir -p www assets
+          cp index.html www/index.html
+          cp icon.png www/icon.png
+          cp icon.png assets/icon.png
+          cp icon.png assets/icon-only.png
+          cp icon.png assets/icon-foreground.png
+          cp icon.png assets/splash.png
+
+      - name: Capacitor Paketlerini Kur ve Android Projesi Oluştur
         run: |
           npm install
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
-      - name: Android Izinlerini Ayarla
+      - name: Kamera İzinlerini AndroidManifest.xml İçine Ekle
         run: |
-          chmod +x android/gradlew
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.CAMERA" \/>\n    <uses-feature android:name="android.hardware.camera" android:required="false" \/>/' $MANIFEST
 
-      - name: APK Derle
-        working-directory: android
-        run: ./gradlew assembleDebug
+      - name: Debug APK Derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: APK Dosyasini Hazirla
+      - name: Hazır APK Dosyasını Yükle
         uses: actions/upload-artifact@v4
         with:
           name: UNIVERS-ERP-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
