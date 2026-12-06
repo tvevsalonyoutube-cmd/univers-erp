@@ -24,9 +24,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK Kur
-        uses: android-actions/setup-android@v3
-
       - name: Paketleri Yukle ve Android Olustur
         run: |
           npm install
@@ -46,3 +43,4 @@ jobs:
         with:
           name: UNIVERS-ERP-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
